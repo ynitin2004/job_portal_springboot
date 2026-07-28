@@ -1,0 +1,227 @@
+<div class="jobs-page">
+
+  <div class="page-header">
+
+    <div>
+
+      <h1>My Jobs</h1>
+
+      <p>
+
+        Manage your active and draft job postings.
+
+      </p>
+
+    </div>
+
+    <a routerLink="/recruiter/jobs/new" class="new-job-btn">
+
+      <i class="fas fa-plus"></i>
+
+      Post New Job
+
+    </a>
+
+  </div>
+
+  @if(actionError()){
+
+  <div class="alert error">
+
+    {{actionError()}}
+
+  </div>
+
+  }
+
+  @if(isLoading()){
+
+  <div class="loading-state">
+
+    <div class="loader"></div>
+
+    <p>Loading your jobs...</p>
+
+  </div>
+
+  }
+
+  @else if(error()){
+
+  <div class="error-card">
+
+    <i class="fas fa-circle-exclamation"></i>
+
+    <div>
+
+      <h3>Unable to load jobs</h3>
+
+      <p>{{error()}}</p>
+
+      <button (click)="load(currentPage())">
+
+        Retry
+
+      </button>
+
+    </div>
+
+  </div>
+
+  }
+
+  @else if(result(); as r){
+
+  @if(r.content.length===0){
+
+  <div class="empty-state">
+
+    <i class="fas fa-briefcase"></i>
+
+    <h2>No Jobs Posted</h2>
+
+    <p>
+
+      Start hiring by posting your first job.
+
+    </p>
+
+    <a routerLink="/recruiter/jobs/new" class="primary-btn">
+
+      Post Your First Job
+
+    </a>
+
+  </div>
+
+  }
+
+  @else{
+
+  <div class="job-grid">
+
+    @for(job of r.content; track job.id){
+
+    <div class="job-card">
+
+      <div class="job-header">
+
+        <div>
+
+          <h2>
+
+            {{job.title}}
+
+          </h2>
+
+        </div>
+
+        <span class="status-badge" [class]="'status-'+job.status.toLowerCase()">
+
+          {{job.status | enumLabel}}
+
+        </span>
+
+      </div>
+
+      <div class="job-stats">
+
+        <div>
+
+          <span class="stat-label">
+
+            Applicants
+
+          </span>
+
+          <a [routerLink]="['/recruiter/jobs',job.id,'applicants']" class="stat-value">
+
+            {{job.applicantCount}}
+
+          </a>
+
+        </div>
+
+      </div>
+
+      <div class="job-actions">
+
+        <a class="secondary-btn" [routerLink]="['/recruiter/jobs',job.id,'edit']">
+
+          <i class="fas fa-pen"></i>
+
+          Edit
+
+        </a>
+
+        @if(job.status!==JobStatus.OPEN){
+
+        <button class="success-btn" [disabled]="actioningId()===job.id" (click)="changeStatus(job.id,JobStatus.OPEN)">
+
+          <i class="fas fa-lock-open"></i>
+
+          Open
+
+        </button>
+
+        }
+
+        @if(job.status!==JobStatus.CLOSED){
+
+        <button class="warning-btn" [disabled]="actioningId()===job.id" (click)="changeStatus(job.id,JobStatus.CLOSED)">
+
+          <i class="fas fa-lock"></i>
+
+          Close
+
+        </button>
+
+        }
+
+        <button class="danger-btn" [disabled]="actioningId()===job.id" (click)="deleteJob(job.id)">
+
+          <i class="fas fa-trash"></i>
+
+          Delete
+
+        </button>
+
+      </div>
+
+    </div>
+
+    }
+
+  </div>
+
+  <div class="pagination">
+
+    <button (click)="prevPage()" [disabled]="r.pageNumber===0">
+
+      Previous
+
+    </button>
+
+    <span>
+
+      Page {{r.pageNumber+1}}
+
+      of
+
+      {{r.totalPages || 1}}
+
+    </span>
+
+    <button (click)="nextPage()" [disabled]="r.last">
+
+      Next
+
+    </button>
+
+  </div>
+
+  }
+
+  }
+
+</div>
